@@ -1,15 +1,33 @@
-package com.kuliahin.kel6.model;
+package com.kuliahin.kel6.model; // sesuaikan dengan package aslimu
 
-public class Mahasiswa extends Pengguna {
-    private String nim;
+import jakarta.persistence.*;
 
-    public Mahasiswa(int id, String nama, String email, String password, String nim) {
-        super(id, nama, email, password);
-        this.nim = nim;
-    }
+@Entity
+@Table(name = "mahasiswa")
+public class Mahasiswa {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-    @Override
-    public String getRole() {
-        return "MAHASISWA";
-    }
+    private String nama;
+    private String email;
+    private String password;
+    private String role = "MAHASISWA";
+
+    public Mahasiswa() {}
+
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+
+    public String getNama() { return nama; }
+    public void setNama(String nama) { this.nama = nama; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
 }

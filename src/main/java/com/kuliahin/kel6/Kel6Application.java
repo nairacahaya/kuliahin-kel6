@@ -1,6 +1,12 @@
-package com.kuliahin.kel6.model;
+package com.kuliahin.kel6;
 
-public interface DapatDiulas {
-    void tambahUlasan(Ulasan ulasan);
-    double hitungRataRating();
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Kel6Application {
+
+    public static void main(String[] args) {
+        SpringApplication.run(Kel6Application.class, args);
+    }
 }

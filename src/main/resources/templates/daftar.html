@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KULIAHIN - Registrasi Pengguna</title>
+    <!-- Bootstrap 5 & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6ecff 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .card {
+            border: none;
+            border-radius: 16px;
+        }
+        .card-header {
+            border-radius: 16px 16px 0 0 !important;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+        .badge-mahasiswa {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        .badge-kontributor {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .badge-admin {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <i class="bi bi-journal-bookmark-fill"></i>
+                KULIAHIN
+            </a>
+            <span class="navbar-text text-white-50 small d-none d-sm-inline">
+                Platform Berbagi Kisi-Kisi Ujian &amp; Materi Perkuliahan
+            </span>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            
+            <!-- Kolom Kiri: Form Pendaftaran -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white pt-4 pb-3 px-4 border-bottom">
+                        <h5 class="mb-1 fw-bold text-dark">
+                            <i class="bi bi-shield-lock-fill text-primary me-2"></i>Registrasi Akun
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            Gunakan Email SSO Telkom University Anda.
+                        </p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/daftar}" th:object="${mahasiswa}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Nama Lengkap</label>
+                                <input type="text" th:field="*{nama}" class="form-control" 
+                                       placeholder="Contoh: Nayla Assyifa" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Email SSO</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;">
+                                        <i class="bi bi-envelope text-muted"></i>
+                                    </span>
+                                    <input type="email" th:field="*{email}" class="form-control border-start-0" 
+                                           style="border-radius: 0 10px 10px 0;"
+                                           placeholder="nama@student.telkomuniversity.ac.id" required />
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small text-secondary">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;">
+                                        <i class="bi bi-key text-muted"></i>
+                                    </span>
+                                    <input type="password" th:field="*{password}" class="form-control border-start-0" 
+                                           style="border-radius: 0 10px 10px 0;"
+                                           placeholder="Masukkan password" required />
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small text-secondary">Pilih Role</label>
+                                <select th:field="*{role}" class="form-select" required>
+                                    <option value="MAHASISWA">Mahasiswa (Lihat, Download &amp; Review)</option>
+                                    <option value="KONTRIBUTOR">Kontributor (Upload Kisi-Kisi &amp; Materi)</option>
+                                    <option value="ADMIN">Admin (Moderasi &amp; Kelola)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="bi bi-check-circle me-1"></i> Daftar Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Tabel Data Pengguna -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white pt-4 pb-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1 fw-bold text-dark">
+                                <i class="bi bi-people-fill text-primary me-2"></i>Pengguna Terdaftar
+                            </h5>
+                        </div>
+                        <span class="badge bg-primary rounded-pill px-3 py-2" 
+                              th:text="${#lists.size(listMahasiswa)} + ' Pengguna'">0 Pengguna</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4" style="width: 10%;">ID</th>
+                                        <th>Nama Lengkap</th>
+                                        <th>Email SSO</th>
+                                        <th class="text-center pe-4">Role</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(listMahasiswa)}">
+                                        <td colspan="4" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            Belum ada pengguna terdaftar. Silakan isi form di samping.
+                                        </td>
+                                    </tr>
+                                    <tr th:each="m : ${listMahasiswa}">
+                                        <td class="ps-4 fw-bold text-secondary" th:text="${m.id}">1</td>
+                                        <td class="fw-semibold text-dark" th:text="${m.nama}">Nama</td>
+                                        <td class="text-muted small" th:text="${m.email}">email@student.telkomuniversity.ac.id</td>
+                                        <td class="text-center pe-4">
+                                            <span class="badge rounded-pill px-3 py-2"
+                                                  th:classappend="${m.role == 'ADMIN'} ? 'badge-admin' : (${m.role == 'KONTRIBUTOR'} ? 'badge-kontributor' : 'badge-mahasiswa')"
+                                                  th:text="${m.role}">MAHASISWA</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
