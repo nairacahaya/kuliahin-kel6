@@ -1,19 +1,79 @@
 package com.kuliahin.kel6.model;
 
-public abstract class Pengguna {
-    protected int id;
-    protected String nama;
-    protected String email;
-    private String password;
-    protected String statusAkun;
+import jakarta.persistence.*;
 
-    public Pengguna(int id, String nama, String email, String password) {
-        this.id = id;
+@Entity
+@Table(name = "pengguna")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipe_pengguna", discriminatorType = DiscriminatorType.STRING)
+public abstract class Pengguna {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    protected int id;
+
+    @Column(nullable = false)
+    protected String nama;
+
+    @Column(nullable = false, unique = true)
+    protected String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(name = "status_akun", nullable = false)
+    protected String statusAkun = "aktif";
+
+    public Pengguna() {}
+
+    public Pengguna(String nama, String email, String password) {
         this.nama = nama;
         this.email = email;
         this.password = password;
-        this.statusAkun = "AKTIF";
+        this.statusAkun = "aktif";
     }
 
+    // Abstract method yang wajib di-override oleh class turunan
     public abstract String getRole();
+
+    // Getter dan Setter
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getNama() {
+        return nama;
+    }
+
+    public void setNama(String nama) {
+        this.nama = nama;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getStatusAkun() {
+        return statusAkun;
+    }
+
+    public void setStatusAkun(String statusAkun) {
+        this.statusAkun = statusAkun;
+    }
 }
