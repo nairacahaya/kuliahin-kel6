@@ -16,11 +16,6 @@ public class Mahasiswa extends Pengguna {
         this.nim = nim;
     }
 
-    @Override
-    public String getRole() {
-        return "MAHASISWA";
-    }
-
     public String getNim() {
         return nim;
     }

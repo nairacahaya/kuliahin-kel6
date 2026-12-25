@@ -19,13 +19,9 @@ public class Kontributor extends Mahasiswa {
 
     public Kontributor(String nama, String email, String password, String nim, Integer idPermohonanKontributor) {
         super(nama, email, password, nim);
+        this.role = "KONTRIBUTOR";
         this.idPermohonanKontributor = idPermohonanKontributor;
         this.tanggalDisetujui = LocalDate.now();
-    }
-
-    @Override
-    public String getRole() {
-        return "KONTRIBUTOR";
     }
 
     public Integer getIdPermohonanKontributor() {

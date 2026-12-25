@@ -21,6 +21,9 @@ public abstract class Pengguna {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "role", nullable = false)
+    protected String role = "MAHASISWA";
+
     @Column(name = "status_akun", nullable = false)
     protected String statusAkun = "aktif";
 
@@ -31,10 +34,13 @@ public abstract class Pengguna {
         this.email = email;
         this.password = password;
         this.statusAkun = "aktif";
+        this.role = "MAHASISWA";
     }
 
     // Abstract method yang wajib di-override oleh class turunan
-    public abstract String getRole();
+    public String getRole() {
+        return role;
+    }
 
     // Getter dan Setter
     public int getId() {
@@ -75,5 +81,12 @@ public abstract class Pengguna {
 
     public void setStatusAkun(String statusAkun) {
         this.statusAkun = statusAkun;
+    }
+    public String getRoleAkses() {
+    return role;
+    }
+
+    public void setRoleAkses(String role) {
+        this.role = role;
     }
 }

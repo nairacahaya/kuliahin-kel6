@@ -32,8 +32,10 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/", "/login.html", "/register.html", "/profil.html", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/", "/login.html", "/register.html", "/profil.html", "/admin-pengajuan.html", "/css/**", "/js/**").permitAll()
                 .requestMatchers("/api/profil/**").authenticated()
+                .requestMatchers("/api/pengajuan/**").hasRole("MAHASISWA")
+                .requestMatchers("/api/pengajuan").hasRole("MAHASISWA")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
