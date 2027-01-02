@@ -1,21 +1,34 @@
 package com.kuliahin.kel6.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("KISI_KISI")
 public class KisiKisi extends Konten {
+
+    @Column(name = "mata_kuliah")
     private String mataKuliah;
+
+    @Column(name = "jenis_ujian")
     private String jenisUjian;
-    private int jumlahTopik;
+
+    @Column(name = "tahun_akademik")
+    private String tahunAkademik;
 
     public KisiKisi() {
         super();
     }
-    
-    public KisiKisi(String judul, String deskripsi, String namaFile, String fileUrl, String mataKuliah, String jenisUjian, int jumlahTopik) {
+
+    public KisiKisi(String judul, String deskripsi, String namaFile, String fileUrl,
+                    String mataKuliah, String jenisUjian, String tahunAkademik) {
         super(judul, deskripsi, namaFile, fileUrl);
         this.mataKuliah = mataKuliah;
         this.jenisUjian = jenisUjian;
-        this.jumlahTopik = jumlahTopik;
+        this.tahunAkademik = tahunAkademik;
     }
-    
+
     @Override
     public String getJenisKonten() {
         return "KISI_KISI";
@@ -37,11 +50,11 @@ public class KisiKisi extends Konten {
         this.jenisUjian = jenisUjian;
     }
 
-    public int getJumlahTopik() {
-        return this.jumlahTopik;
+    public String getTahunAkademik() {
+        return this.tahunAkademik;
     }
 
-    public void setJumlahTopik(int jumlahTopik) {
-        this.jumlahTopik = jumlahTopik;
+    public void setTahunAkademik(String tahunAkademik) {
+        this.tahunAkademik = tahunAkademik;
     }
 }
