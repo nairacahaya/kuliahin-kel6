@@ -5,24 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Konten - KULIAHIN</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .col-tanggal {
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/profil.html">KULIAHIN</a>
-            <div class="d-flex gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span id="roleBadge" class="badge text-bg-light"></span>
                 <a class="btn btn-outline-light btn-sm" href="/profil.html">Profil</a>
-                <button id="logoutBtn" class="btn btn-outline-light btn-sm">Logout</button>
+                <button id="logoutBtn" class="btn btn-outline-light btn-sm" type="button">Logout</button>
             </div>
         </div>
     </nav>
 
-    <div class="container mt-4 mb-5" style="max-width: 900px;">
+    <div class="container mt-4 mb-5" style="max-width: 1040px;">
         <h3 class="mb-1">Konten Perkuliahan</h3>
         <p class="text-muted">Unggah Materi Kuliah atau Kisi-Kisi serta lihat daftar konten.</p>
         <div id="alertBox" class="alert d-none" role="alert"></div>
+        <div id="roleNotice" class="alert alert-info d-none" role="alert">
+            Akun kamu belum ber-role <strong>KONTRIBUTOR</strong>. Daftar konten tetap bisa dilihat, sedangkan upload konten memerlukan persetujuan admin.
+        </div>
 
-        <div class="row g-4">
+        <div id="uploadSection" class="row g-4">
             <div class="col-md-6">
                 <div class="card shadow-sm">
                     <div class="card-body">
@@ -42,17 +51,17 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col">
-                                    <label class="form-label">Pertemuan Ke</label>
-                                    <input type="number" class="form-control" name="pertemuanKe" min="1" required>
+                                    <label class="form-label">Jenis Materi</label>
+                                    <input type="text" class="form-control" name="jenisMateri" placeholder="Rangkuman / Slide" required>
                                 </div>
                                 <div class="col">
-                                    <label class="form-label">Dosen Pengampu</label>
-                                    <input type="text" class="form-control" name="dosenPengampu" required>
+                                    <label class="form-label">Semester</label>
+                                    <input type="number" class="form-control" name="semester" min="1" max="14" required>
                                 </div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">File</label>
-                                <input type="file" class="form-control" name="file" required>
+                                <label class="form-label">File (.pdf / .docx, maks 10 MB)</label>
+                                <input type="file" class="form-control" name="file" accept=".pdf,.docx" required>
                             </div>
                             <button type="submit" class="btn btn-primary w-100">Simpan Materi</button>
                         </form>
@@ -80,16 +89,16 @@
                             <div class="row mb-2">
                                 <div class="col">
                                     <label class="form-label">Jenis Ujian</label>
-                                    <input type="text" class="form-control" name="jenisUjian" placeholder="UTS / UAS" required>
+                                    <input type="text" class="form-control" name="jenisUjian" placeholder="UTS / UAS / Kuis" required>
                                 </div>
                                 <div class="col">
-                                    <label class="form-label">Jumlah Topik</label>
-                                    <input type="number" class="form-control" name="jumlahTopik" min="1" required>
+                                    <label class="form-label">Tahun Akademik</label>
+                                    <input type="text" class="form-control" name="tahunAkademik" placeholder="2026/2027" required>
                                 </div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">File</label>
-                                <input type="file" class="form-control" name="file" required>
+                                <label class="form-label">File (.pdf / .docx, maks 10 MB)</label>
+                                <input type="file" class="form-control" name="file" accept=".pdf,.docx" required>
                             </div>
                             <button type="submit" class="btn btn-success w-100">Simpan Kisi-Kisi</button>
                         </form>
@@ -100,17 +109,25 @@
 
         <div class="card shadow-sm mt-4">
             <div class="card-body">
-                <h5 class="card-title mb-3">Daftar Konten</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Daftar Konten</h5>
+                    <button id="refreshBtn" class="btn btn-outline-secondary btn-sm" type="button">Muat Ulang</button>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped mb-0">
                         <thead>
                             <tr>
                                 <th>Judul</th>
                                 <th>Deskripsi</th>
+                                <th>Tipe</th>
+                                <th>Detail</th>
+                                <th>File</th>
+                                <th>Status</th>
+                                <th class="col-tanggal">Tanggal</th>
                             </tr>
                         </thead>
                         <tbody id="tabelKonten">
-                            <tr><td colspan="2" class="text-center">Memuat data...</td></tr>
+                            <tr><td colspan="7" class="text-center">Memuat data...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -119,13 +136,29 @@
     </div>
 
     <script>
+        const MAX_FILE_BYTES = 10 * 1024 * 1024;
+        const ALLOWED_EXT = ['.pdf', '.docx'];
+
         const token = localStorage.getItem('token');
+        const role = (localStorage.getItem('role') || '').toUpperCase();
+
         if (!token) {
             window.location.href = '/login.html';
         }
 
+        const roleBadge = document.getElementById('roleBadge');
+        const roleNotice = document.getElementById('roleNotice');
+        const uploadSection = document.getElementById('uploadSection');
         const alertBox = document.getElementById('alertBox');
         const tabelKonten = document.getElementById('tabelKonten');
+
+        if (role) {
+            roleBadge.textContent = role;
+        }
+        if (role && role !== 'KONTRIBUTOR') {
+            roleNotice.classList.remove('d-none');
+            uploadSection.classList.add('d-none');
+        }
 
         function tampilPesan(pesan, sukses = true) {
             alertBox.textContent = pesan;
@@ -136,61 +169,205 @@
             return token ? { 'Authorization': 'Bearer ' + token } : {};
         }
 
-        async function muatKonten() {
-            try {
-                const res = await fetch('/api/konten', { headers: authHeaders() });
-                if (!res.ok) throw new Error('Gagal memuat daftar konten');
-                const data = await res.json();
-                tabelKonten.innerHTML = '';
-                if (!Array.isArray(data) || data.length === 0) {
-                    tabelKonten.innerHTML = '<tr><td colspan="2" class="text-center">Belum ada konten.</td></tr>';
-                    return;
+        function escapeHtml(val) {
+            return String(val ?? '-')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function pick(item, ...keys) {
+            for (const k of keys) {
+                if (item && item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== '') {
+                    return item[k];
                 }
-                data.forEach(item => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `<td>${item.judul ?? '-'}</td><td>${item.deskripsi ?? '-'}</td>`;
-                    tabelKonten.appendChild(tr);
-                });
-            } catch (err) {
-                tabelKonten.innerHTML = `<tr><td colspan="2" class="text-center text-danger">${err.message}</td></tr>`;
+            }
+            return '';
+        }
+
+        function formatTanggal(val) {
+            if (!val) return '-';
+            const str = String(val).trim();
+            const match = str.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (match) return match[1];
+            const d = new Date(str);
+            if (Number.isNaN(d.getTime())) return str.slice(0, 10);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function validasiFileForm(formEl) {
+            const input = formEl.querySelector('input[type="file"]');
+            const file = input && input.files ? input.files[0] : null;
+            if (!file) return 'Pilih file terlebih dahulu.';
+
+            const lower = file.name.toLowerCase();
+            const extValid = ALLOWED_EXT.some(ext => lower.endsWith(ext));
+            if (!extValid) return 'Format file harus .pdf atau .docx.';
+            if (file.size > MAX_FILE_BYTES) return 'Ukuran file melebihi batas maksimal 10 MB.';
+            return null;
+        }
+
+        function resolveTipe(item) {
+            return String(pick(item, 'tipeKonten', 'tipe_konten', 'jenisKonten', 'dtype')).toUpperCase();
+        }
+
+        function formatDetail(item) {
+            const tipe = resolveTipe(item);
+            const mk = pick(item, 'mataKuliah', 'mata_kuliah');
+
+            if (tipe.includes('KISI')) {
+                const ujian = pick(item, 'jenisUjian', 'jenis_ujian') || '-';
+                const ta = pick(item, 'tahunAkademik', 'tahun_akademik') || '-';
+                return mk ? `${mk} • Ujian: ${ujian}, TA: ${ta}` : `Ujian: ${ujian}, TA: ${ta}`;
+            }
+            if (tipe.includes('MATERI')) {
+                const jenis = pick(item, 'jenisMateri', 'jenis_materi') || '-';
+                const sem = pick(item, 'semester') || '-';
+                return mk ? `${mk} • Jenis: ${jenis}, Sem: ${sem}` : `Jenis: ${jenis}, Sem: ${sem}`;
+            }
+
+            const parts = [];
+            if (mk) parts.push(mk);
+            const jenis = pick(item, 'jenisMateri', 'jenis_materi');
+            const sem = pick(item, 'semester');
+            const ujian = pick(item, 'jenisUjian', 'jenis_ujian');
+            const ta = pick(item, 'tahunAkademik', 'tahun_akademik');
+            if (jenis) parts.push(`Jenis: ${jenis}`);
+            if (sem) parts.push(`Sem: ${sem}`);
+            if (ujian) parts.push(`Ujian: ${ujian}`);
+            if (ta) parts.push(`TA: ${ta}`);
+            return parts.length ? parts.join(' • ') : '-';
+        }
+
+        function deduplikasiKonten(items) {
+            const seen = new Set();
+            return items.filter(item => {
+                const key = [
+                    String(pick(item, 'judul')).trim().toLowerCase(),
+                    String(pick(item, 'namaFile', 'nama_file')).trim().toLowerCase(),
+                    resolveTipe(item),
+                    formatTanggal(pick(item, 'tanggalUpload', 'tanggal_upload', 'createdAt'))
+                ].join('|');
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+        }
+
+        async function bacaResponAman(res) {
+            const raw = await res.text();
+            if (!raw) return null;
+            try {
+                return JSON.parse(raw);
+            } catch (_) {
+                return { message: raw };
             }
         }
 
-        document.getElementById('materiForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
+        async function muatKonten() {
+            tabelKonten.innerHTML = '<tr><td colspan="7" class="text-center">Memuat data...</td></tr>';
             try {
-                const res = await fetch('/api/konten/materi', {
+                const res = await fetch('/api/konten', { headers: authHeaders() });
+                if (res.status === 401) {
+                    localStorage.clear();
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const payload = await bacaResponAman(res);
+                if (!res.ok) {
+                    const detail = payload && payload.message ? payload.message : 'Gagal memuat daftar konten';
+                    throw new Error(`HTTP ${res.status}: ${detail}`);
+                }
+
+                const rawList = Array.isArray(payload)
+                    ? payload
+                    : (Array.isArray(payload?.data) ? payload.data : []);
+                const data = deduplikasiKonten(rawList);
+                tabelKonten.innerHTML = '';
+
+                if (data.length === 0) {
+                    tabelKonten.innerHTML = '<tr><td colspan="7" class="text-center">Belum ada konten.</td></tr>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const tipe = resolveTipe(item) || '-';
+                    const namaFile = pick(item, 'namaFile', 'nama_file') || '-';
+                    const fileUrl = pick(item, 'fileUrl', 'file_url');
+                    const status = pick(item, 'status') || '-';
+                    const tanggal = formatTanggal(pick(item, 'tanggalUpload', 'tanggal_upload', 'createdAt'));
+                    const safeUrl = fileUrl && /^(\/|https?:\/\/)/i.test(fileUrl) ? fileUrl : null;
+                    const fileCell = safeUrl
+                        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">${escapeHtml(namaFile)}</a>`
+                        : escapeHtml(namaFile);
+
+                    tr.innerHTML = `
+                        <td>${escapeHtml(pick(item, 'judul'))}</td>
+                        <td>${escapeHtml(pick(item, 'deskripsi'))}</td>
+                        <td>${escapeHtml(tipe)}</td>
+                        <td>${escapeHtml(formatDetail(item))}</td>
+                        <td>${fileCell}</td>
+                        <td>${escapeHtml(status)}</td>
+                        <td class="col-tanggal">${escapeHtml(tanggal)}</td>
+                    `;
+                    tabelKonten.appendChild(tr);
+                });
+            } catch (err) {
+                tabelKonten.innerHTML = `<tr><td colspan="7" class="text-center text-danger">${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        async function kirimUpload(url, formEl, fallbackMsg) {
+            const errFile = validasiFileForm(formEl);
+            if (errFile) {
+                tampilPesan(errFile, false);
+                return;
+            }
+
+            try {
+                const res = await fetch(url, {
                     method: 'POST',
                     headers: authHeaders(),
-                    body: new FormData(e.target)
+                    body: new FormData(formEl)
                 });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Gagal upload materi');
-                tampilPesan(data.message || 'Materi berhasil ditambahkan.');
-                e.target.reset();
+                if (res.status === 401) {
+                    localStorage.clear();
+                    window.location.href = '/login.html';
+                    return;
+                }
+                const data = await bacaResponAman(res);
+                if (!res.ok) {
+                    const msg = res.status === 403
+                        ? 'Akses ditolak (403): upload hanya untuk role KONTRIBUTOR.'
+                        : (data && data.message) || fallbackMsg;
+                    throw new Error(msg);
+                }
+                tampilPesan((data && data.message) || 'Berhasil diunggah.', true);
+                formEl.reset();
                 muatKonten();
             } catch (err) {
                 tampilPesan(err.message, false);
             }
+        }
+
+        document.getElementById('materiForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            kirimUpload('/api/konten/materi', e.target, 'Gagal upload materi');
         });
 
-        document.getElementById('kisiForm').addEventListener('submit', async (e) => {
+        document.getElementById('kisiForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            try {
-                const res = await fetch('/api/konten/kisi-kisi', {
-                    method: 'POST',
-                    headers: authHeaders(),
-                    body: new FormData(e.target)
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.message || 'Gagal upload kisi-kisi');
-                tampilPesan(data.message || 'Kisi-kisi berhasil ditambahkan.');
-                e.target.reset();
-                muatKonten();
-            } catch (err) {
-                tampilPesan(err.message, false);
-            }
+            kirimUpload('/api/konten/kisi-kisi', e.target, 'Gagal upload kisi-kisi');
         });
+
+        document.getElementById('refreshBtn').addEventListener('click', muatKonten);
 
         document.getElementById('logoutBtn').addEventListener('click', () => {
             localStorage.clear();

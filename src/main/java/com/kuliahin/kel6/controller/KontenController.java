@@ -39,8 +39,8 @@ public class KontenController {
             @RequestParam String judul,
             @RequestParam String deskripsi,
             @RequestParam String mataKuliah,
-            @RequestParam int pertemuanKe,
-            @RequestParam String dosenPengampu,
+            @RequestParam String jenisMateri,
+            @RequestParam int semester,
             @RequestParam("file") MultipartFile file) {
 
         Map<String, Object> response = new HashMap<>();
@@ -52,8 +52,8 @@ public class KontenController {
                     namaFile,
                     file.getSize(),
                     mataKuliah,
-                    pertemuanKe,
-                    dosenPengampu
+                    jenisMateri,
+                    semester
             );
 
             response.put("message", "Materi kuliah berhasil diunggah.");
@@ -71,7 +71,7 @@ public class KontenController {
             @RequestParam String deskripsi,
             @RequestParam String mataKuliah,
             @RequestParam String jenisUjian,
-            @RequestParam int jumlahTopik,
+            @RequestParam String tahunAkademik,
             @RequestParam("file") MultipartFile file) {
 
         Map<String, Object> response = new HashMap<>();
@@ -84,7 +84,7 @@ public class KontenController {
                     file.getSize(),
                     mataKuliah,
                     jenisUjian,
-                    jumlahTopik
+                    tahunAkademik
             );
 
             response.put("message", "Kisi-kisi berhasil diunggah.");
